@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>DBMS Virtual Lab — In-Browser SQL Playground</title>
+  <meta name="description" content="Practice SQL and DBMS operations directly in your browser on mobile or laptop with zero software installation." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand" title="DBMS Virtual Lab">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+              <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"></path>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">DBMS Virtual Lab</h1>
+            <span class="engine-badge" id="engineStatus" title="In-browser SQLite WebAssembly Engine">
+              <span class="status-dot"></span>
+              <span class="status-label">Loading Engine…</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Quick Examples Dropdown -->
+        <div class="dropdown" id="examplesDropdown">
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm dropdown-trigger"
+            id="examplesBtn"
+            aria-haspopup="true"
+            aria-expanded="false"
+            title="Load a ready-to-run SQL template"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            <span class="btn-label">Quick Examples</span>
+            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="dropdown-menu" id="examplesMenu" role="menu" aria-labelledby="examplesBtn">
+            <div class="dropdown-header">SQL Templates</div>
+            <button type="button" class="dropdown-item" role="menuitem" data-example="select">
+              <span class="example-tag tag-dql">SELECT</span>
+              <span>Select &amp; Filter Students</span>
+            </button>
+            <button type="button" class="dropdown-item" role="menuitem" data-example="create">
+              <span class="example-tag tag-ddl">DDL</span>
+              <span>Create Table</span>
+            </button>
+            <button type="button" class="dropdown-item" role="menuitem" data-example="insert">
+              <span class="example-tag tag-dml">DML</span>
+              <span>Insert</span>
+            </button>
+            <button type="button" class="dropdown-item" role="menuitem" data-example="update">
+              <span class="example-tag tag-dml">DML</span>
+              <span>Update</span>
+            </button>
+            <button type="button" class="dropdown-item" role="menuitem" data-example="delete">
+              <span class="example-tag tag-dml">DML</span>
+              <span>Delete</span>
+            </button>
+            <button type="button" class="dropdown-item" role="menuitem" data-example="join">
+              <span class="example-tag tag-dql">JOIN</span>
+              <span>Inner Join</span>
+            </button>
+            <div class="dropdown-divider"></div>
+            <button type="button" class="dropdown-item" role="menuitem" data-example="aggregate">
+              <span class="example-tag tag-dql">AGG</span>
+              <span>Group By &amp; Aggregates</span>
+            </button>
+            <button type="button" class="dropdown-item" role="menuitem" data-example="alter">
+              <span class="example-tag tag-ddl">DDL</span>
+              <span>Alter Table</span>
+            </button>
+            <button type="button" class="dropdown-item" role="menuitem" data-example="truncate">
+              <span class="example-tag tag-ddl">DDL</span>
+              <span>Truncate Table</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Share Query -->
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm"
+          id="shareBtn"
+          title="Encode current query into URL and copy link"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <span class="btn-label" id="shareBtnLabel">Share Query</span>
+        </button>
+
+        <!-- Reset Database -->
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm"
+          id="resetDbBtn"
+          title="Restore default Students & Courses sample tables"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          <span class="btn-label">Reset Database</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button
+          type="button"
+          class="btn btn-icon"
+          id="themeToggleBtn"
+          aria-label="Toggle dark and light theme"
+          title="Toggle Dark / Light Theme"
+        >
+          <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Navigation Tabs -->
+    <nav class="mobile-tabs" aria-label="Workspace panels">
+      <button type="button" class="mobile-tab active" data-tab="editor" id="tabEditor">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+        </svg>
+        <span>Editor</span>
+      </button>
+      <button type="button" class="mobile-tab" data-tab="output" id="tabOutput">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="3" y1="9" x2="21" y2="9"></line>
+          <line x1="9" y1="21" x2="9" y2="9"></line>
+        </svg>
+        <span>Output</span>
+        <span class="tab-dot" id="outputTabDot" hidden></span>
+      </button>
+      <button type="button" class="mobile-tab" data-tab="schema" id="tabSchema">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+        </svg>
+        <span>Tables/Schema</span>
+        <span class="tab-count" id="schemaTabCount">0</span>
+      </button>
+    </nav>
+
+    <!-- Main Split Workspace -->
+    <main class="workspace" data-active-tab="editor">
+      <!-- Left Sidebar: Database Tables & Schema -->
+      <aside class="sidebar-panel" id="schemaPanel" aria-label="Database tables and schemas">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+              <path d="M2 17l10 5 10-5"></path>
+              <path d="M2 12l10 5 10-5"></path>
+            </svg>
+            <h2>Tables &amp; Schema</h2>
+            <span class="count-pill" id="tableCountBadge">0</span>
+          </div>
+          <button type="button" class="btn-ghost-xs" id="refreshSchemaBtn" title="Refresh schema list" aria-label="Refresh schema list">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="sidebar-body" id="schemaList">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="sidebar-footer">
+          <span>Tap a table's preview icon to run <code>SELECT *</code></span>
+        </div>
+      </aside>
+
+      <!-- Vertical Resizer (Desktop) -->
+      <div class="resizer-v" id="verticalResizer" role="separator" aria-orientation="vertical" aria-label="Resize sidebar"></div>
+
+      <!-- Right Column: SQL Editor (Top) + Output/Results (Bottom) -->
+      <section class="main-column">
+        <!-- Top-Right: SQL Code Editor -->
+        <section class="editor-panel" id="editorPanel" aria-label="SQL Code Editor">
+          <div class="panel-header editor-header">
+            <div class="panel-title-group">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+              <h2>SQL Editor</h2>
+              <span class="cursor-pos" id="cursorPos">Ln 1, Col 1</span>
+            </div>
+
+            <div class="editor-actions">
+              <button
+                type="button"
+                class="btn btn-secondary btn-touch mobile-only-btn"
+                id="mobileExamplesBtn"
+                title="Open sample queries"
+              >
+                Sample Queries
+              </button>
+              <button
+                type="button"
+                class="btn btn-secondary btn-touch"
+                id="clearBtn"
+                title="Clear editor"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  <path d="M10 11v6"></path>
+                  <path d="M14 11v6"></path>
+                </svg>
+                <span>Clear</span>
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary btn-touch"
+                id="runBtn"
+                title="Execute SQL (Ctrl+Enter)"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span>Run Query</span>
+                <kbd class="kbd-hint">Ctrl+↵</kbd>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick-Insert Keyword Toolbar -->
+          <div class="keyword-toolbar" id="keywordToolbar" role="toolbar" aria-label="Quick insert SQL keywords">
+            <span class="toolbar-label">Quick Insert:</span>
+            <button type="button" class="kw-chip" data-insert="SELECT ">SELECT</button>
+            <button type="button" class="kw-chip" data-insert="FROM ">FROM</button>
+            <button type="button" class="kw-chip" data-insert="WHERE ">WHERE</button>
+            <button type="button" class="kw-chip" data-insert="CREATE TABLE ">CREATE TABLE</button>
+            <button type="button" class="kw-chip" data-insert="INSERT INTO ">INSERT</button>
+            <button type="button" class="kw-chip" data-insert="UPDATE ">UPDATE</button>
+            <button type="button" class="kw-chip" data-insert="DELETE FROM ">DELETE</button>
+            <button type="button" class="kw-chip kw-semi" data-insert=";">;</button>
+            <span class="toolbar-sep" aria-hidden="true"></span>
+            <button type="button" class="kw-chip kw-muted" data-insert="INNER JOIN ">JOIN</button>
+            <button type="button" class="kw-chip kw-muted" data-insert="GROUP BY ">GROUP BY</button>
+            <button type="button" class="kw-chip kw-muted" data-insert="ORDER BY ">ORDER BY</button>
+            <button type="button" class="kw-chip kw-muted" data-insert="VALUES (">VALUES</button>
+            <button type="button" class="kw-chip kw-muted" data-insert="SET ">SET</button>
+          </div>
+
+          <!-- Synchronized Highlighted Code Editor -->
+          <div class="code-editor-wrap" id="codeEditorWrap">
+            <div class="line-numbers" id="lineNumbers" aria-hidden="true">1</div>
+            <div class="editor-stage">
+              <pre class="code-highlight" id="codeHighlight" aria-hidden="true"><code id="codeHighlightInner"></code></pre>
+              <textarea
+                id="sqlInput"
+                class="code-textarea"
+                spellcheck="false"
+                autocapitalize="off"
+                autocomplete="off"
+                autocorrect="off"
+                wrap="off"
+                aria-label="SQL query editor"
+                placeholder="-- Write your SQL query here...&#10;SELECT * FROM Students;"
+              ></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- Horizontal Resizer (Desktop) -->
+        <div class="resizer-h" id="horizontalResizer" role="separator" aria-orientation="horizontal" aria-label="Resize editor and output panels"></div>
+
+        <!-- Bottom-Right: Output / Results Panel -->
+        <section class="output-panel" id="outputPanel" aria-label="Query Output and Results">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="3" y1="9" x2="21" y2="9"></line>
+                <line x1="9" y1="21" x2="9" y2="9"></line>
+              </svg>
+              <h2>Output &amp; Results</h2>
+              <span class="exec-meta" id="execMeta"></span>
+            </div>
+            <div class="output-actions" id="outputActions" hidden>
+              <button type="button" class="btn-ghost-xs" id="copyCsvBtn" title="Copy latest result table as CSV">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>Copy CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="output-body" id="outputBody">
+            <div class="empty-state">
+              <div class="empty-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+              </div>
+              <h3>Ready to Run Queries</h3>
+              <p>Click <strong>Run Query</strong> (or press <kbd>Ctrl+Enter</kbd>) to execute SQL against the in-browser SQLite database.</p>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- Footer with subtle watermark -->
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span>In-Browser SQLite WASM &middot; Zero Installation</span>
+      </div>
+      <div class="footer-watermark">Created by Gennur.</div>
+    </footer>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Local sql.js WebAssembly Loader -->
+  <script src="vendor/sql-wasm.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
