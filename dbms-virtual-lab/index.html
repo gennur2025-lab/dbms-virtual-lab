@@ -364,5 +364,20 @@
   <!-- Local sql.js WebAssembly Loader -->
   <script src="vendor/sql-wasm.js"></script>
   <script src="app.js"></script>
+  Add the registration script before </body>: Scroll to the bottom of index.html and paste this <script> block right above the closing </body> tag:
+
+HTML
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js");
+    });
+  }
+</script>
+Verification: The <script> block sits cleanly above </body> without breaking any existing tags.
+
+Commit the change: Click Commit changes... and confirm to save index.html.
+
+Verification: GitHub saves the commit and triggers a new GitHub Pages deployment in the Actions tab.
 </body>
 </html>
